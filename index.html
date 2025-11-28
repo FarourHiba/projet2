@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance System</title>
+
+<!-- ===== CSS ===== -->
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f5f7fa;
+    margin: 0;
+  }
+
+  /* ===== NAVBAR (Exercise 3 – Tutorial 1) ===== */
+  nav {
+    background: #f8a6d0;
+    padding: 12px;
+    text-align: center;
+  }
+  nav a {
+    color: #fff;
+    margin: 0 15px;
+    text-decoration: none;
+    font-weight: bold;
+  }
+  nav a:hover { text-decoration: underline; }
+
+  h1 { text-align: center; margin-top: 20px; color: #333; }
+
+  /* ===== TABLE ===== */
+  table {
+    border-collapse: collapse;
+    width: 95%;
+    margin: 20px auto;
+    background: #fff;
+  }
+  th, td {
+    border: 1px solid #ccc;
+    text-align: center;
+    padding: 6px;
+  }
+  th {
+    background: #f8a6d0;
+    color: white;
+  }
+  .good { background: #c8e6c9; }
+  .warning { background: #fff9c4; }
+  .bad { background: #ffcdd2; }
+
+  /* ===== FORM ===== */
+  form {
+    width: 60%;
+    margin: 30px auto;
+    background: #fff;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+  label { font-weight: bold; }
+  input[type="text"], input[type="email"] {
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 10px;
+  }
+  button {
+    background: #f8a6d0;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 8px 16px;
+    margin: 5px;
+    cursor: pointer;
+  }
+  button:hover { background: #0056b3; }
+
+  .error { color: red; font-size: 0.9em; }
+
+  #searchBar { width: 40%; display: block; margin: 10px auto; padding: 6px; }
+
+  #report { text-align: center; margin-top: 20px; }
+  canvas { display: block; margin: 20px auto; }
+</style>
+</head>
+
+<body>
+
+<!-- ===== NAVBAR (Exercise 3 – Tutorial 1) ===== -->
+<!--<nav>
+  <a href="#home">Home</a>
+  <a href="#attendance">Attendance List</a>
+  <a href="#add">Add Student</a>
+  <a href="#report">Reports</a>
+  <a href="#logout">Logout</a>
+</nav>-->
+
+<h1>Attendance Tracking System</h1>
+
+<!-- ===== SEARCH (Exercise 7 – Tutorial 2) ===== -->
+<input id="searchBar" type="text" placeholder="Search by name">
+
+<!-- ===== TABLE (Exercise 1 – Tutorial 1 + 1 – Tutorial 2) ===== -->
+<table id="attendanceTable">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Last Name</th>
+      <th>First Name</th>
+      <th>Course</th>
+      <th colspan="6">Attendance (S1–S6)</th>
+      <th colspan="6">Participation (P1–P6)</th>
+      <th>Message</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2023317712</td><td>Fernane</td><td>Lyna</td><td>Web Dev</td>
+      <!-- Attendance -->
+      <td><input type="checkbox" checked></td><td><input type="checkbox" checked></td>
+      <td><input type="checkbox"></td><td><input type="checkbox"></td>
+      <td><input type="checkbox"></td><td><input type="checkbox"></td>
+      <!-- Participation -->
+      <td><input type="checkbox" checked></td><td><input type="checkbox"></td>
+      <td><input type="checkbox"></td><td><input type="checkbox"></td>
+      <td><input type="checkbox"></td><td><input type="checkbox"></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>2023317713</td><td>Farour</td><td>Hiba</td><td>Web Dev</td>
+      <td><input type="checkbox" checked></td><td><input type="checkbox"></td>
+      <td><input type="checkbox" checked></td><td><input type="checkbox" checked></td>
+      <td><input type="checkbox" checked></td><td><input type="checkbox"></td>
+      <td><input type="checkbox"></td><td><input type="checkbox" checked></td>
+      <td><input type="checkbox" checked></td><td><input type="checkbox"></td>
+      <td><input type="checkbox"></td><td><input type="checkbox"></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== BUTTONS ===== -->
+<div style="text-align:center;">
+  <button onclick="evaluateAttendance()">Evaluate Attendance</button>
+  <button id="showReport">Show Report</button>
+  <button id="highlightBtn">Highlight Excellent Students</button>
+  <button id="resetBtn">Reset Colors</button>
+  <button id="sortAbs">Sort by Absences (Ascending)</button>
+  <button id="sortPar">Sort by Participation (Descending)</button>
+</div>
+
+<div id="report"></div>
+<canvas id="chart" width="400" height="200"></canvas>
+
+<!-- ===== FORM (Exercise 2 – Tutorial 1 + 2–3 – Tutorial 2) ===== -->
+<h1>Add New Student</h1>
+<form id="studentForm">
+  <label>Student ID:</label>
+  <input id="studentId" type="text"><div id="idError" class="error"></div>
+  <label>Last Name:</label>
+  <input id="lastName" type="text"><div id="lastError" class="error"></div>
+  <label>First Name:</label>
+  <input id="firstName" type="text"><div id="firstError" class="error"></div>
+  <label>Email:</label>
+  <input id="email" type="email"><div id="emailError" class="error"></div>
+  <button type="submit">Add Student</button>
+</form>
+
+<!-- ===== LIBRARIES ===== -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+// === Evaluate Attendance (Tutorial 2 – Ex1)
+function evaluateAttendance() {
+  $("#attendanceTable tbody tr").each(function () {
+    const attend = $(this).find("td input[type='checkbox']").slice(0, 6);
+    const part = $(this).find("td input[type='checkbox']").slice(6, 12);
+    let abs = 0, par = 0;
+    attend.each(function(){ if(!this.checked) abs++; });
+    part.each(function(){ if(this.checked) par++; });
+
+    let msg="", cls="";
+    if (abs < 3){ msg="Good attendance – Excellent participation"; cls="good"; }
+    else if (abs <= 4){ msg="Warning – Low attendance"; cls="warning"; }
+    else { msg="Excluded – Too many absences"; cls="bad"; }
+
+    $(this).attr("data-abs",abs).attr("data-par",par)
+           .removeClass("good warning bad").addClass(cls)
+           .find("td:last").text(msg);
+  });
+}
+
+// === Form Validation (Tutorial 2 – Ex2)
+$("#studentForm").on("submit", function(e){
+  e.preventDefault();
+  $(".error").text("");
+  let id=$("#studentId").val().trim(),
+      last=$("#lastName").val().trim(),
+      first=$("#firstName").val().trim(),
+      email=$("#email").val().trim(),
+      valid=true;
+
+  if(!/^[0-9]+$/.test(id)){ $("#idError").text("ID must be numeric."); valid=false; }
+  if(!/^[A-Za-z]+$/.test(last)){ $("#lastError").text("Last name letters only."); valid=false; }
+  if(!/^[A-Za-z]+$/.test(first)){ $("#firstError").text("First name letters only."); valid=false; }
+  if(!/^[^@]+@[^@]+\.[^@]+$/.test(email)){ $("#emailError").text("Invalid email format."); valid=false; }
+
+  if(valid){
+    const newRow=`<tr>
+      <td>${id}</td><td>${last}</td><td>${first}</td><td>Web Dev</td>
+      ${"<td><input type='checkbox'></td>".repeat(12)}<td></td></tr>`;
+    $("#attendanceTable tbody").append(newRow);
+    alert("Student added successfully!");
+    this.reset();
+  }
+});
+
+// === Show Report + Chart (Tutorial 2 – Ex4)
+$("#showReport").click(function(){
+  evaluateAttendance();
+  const rows=$("#attendanceTable tbody tr");
+  let total=rows.length, absTotal=0, parTotal=0;
+  rows.each(function(){
+    absTotal += parseInt($(this).attr("data-abs")||0);
+    parTotal += parseInt($(this).attr("data-par")||0);
+  });
+  $("#report").html(
+    `<p><b>Total Students:</b> ${total}</p>
+     <p><b>Total Absences:</b> ${absTotal}</p>
+     <p><b>Total Participations:</b> ${parTotal}</p>`
+  );
+  new Chart(document.getElementById("chart"),{
+    type:"bar",
+    data:{
+      labels:["Students","Absences","Participation"],
+      datasets:[{label:"Statistics",data:[total,absTotal,parTotal],
+                 backgroundColor:["#2196f3","#ff9800","#4caf50"]}]
+    }
+  });
+});
+
+// === Search Filter (Tutorial 2 – Ex7)
+$("#searchBar").on("keyup",function(){
+  const val=$(this).val().toLowerCase();
+  $("#attendanceTable tbody tr").filter(function(){
+    $(this).toggle($(this).text().toLowerCase().indexOf(val)>-1);
+  });
+});
+
+// === Sorting (Tutorial 2 – Ex7)
+$("#sortAbs").click(function(){
+  const rows=$("#attendanceTable tbody tr").get();
+  rows.sort((a,b)=>($(a).attr("data-abs")||0)-($(b).attr("data-abs")||0));
+  $("#attendanceTable tbody").append(rows);
+  $("#report").text("Sorted by absences (ascending)");
+});
+$("#sortPar").click(function(){
+  const rows=$("#attendanceTable tbody tr").get();
+  rows.sort((a,b)=>($(b).attr("data-par")||0)-($(a).attr("data-par")||0));
+  $("#attendanceTable tbody").append(rows);
+  $("#report").text("Sorted by participation (descending)");
+});
+
+// === Highlight & Reset (Tutorial 2 – Ex6)
+$("#highlightBtn").click(function(){
+  $("#attendanceTable tbody tr").each(function(){
+    if(parseInt($(this).attr("data-abs"))<3){
+      $(this).fadeOut(200).fadeIn(200);
+    }
+  });
+});
+$("#resetBtn").click(function(){
+  $("#attendanceTable tbody tr").removeClass("good warning bad").css("background","");
+});
+
+// === Hover & Click info (Tutorial 2 – Ex5)
+$("#attendanceTable").on("mouseenter","tr",function(){
+  $(this).css("background","#e3f2fd");
+}).on("mouseleave","tr",function(){
+  $(this).removeAttr("style");
+}).on("click","tr",function(){
+  const name=$(this).find("td:eq(1)").text()+" "+$(this).find("td:eq(2)").text();
+  alert(`Student: ${name}\nAbsences: ${$(this).attr("data-abs")||0}`);
+});
+</script>
+
+</body>
+</html>
